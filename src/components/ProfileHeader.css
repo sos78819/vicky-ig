@@ -1,0 +1,186 @@
+.profile-header {
+  display: flex;
+  gap: 80px;
+  padding: 0 0 24px;
+  align-items: flex-start;
+}
+
+.avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar-ring {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #c9c9c9;
+  border: 3px solid #fff;
+}
+
+.avatar-add {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0095f6;
+  border: 2px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.profile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.username {
+  font-size: 20px;
+  font-weight: 400;
+  color: #262626;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-follow {
+  padding: 7px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #0095f6;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: none;
+}
+
+.btn-follow:hover {
+  background: #1877f2;
+}
+
+.btn-follow.following {
+  background: #efefef;
+  color: #262626;
+}
+
+.btn-follow.following:hover {
+  background: #dbdbdb;
+}
+
+.btn-message {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #efefef;
+  color: #262626;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s;
+}
+
+.btn-message:hover {
+  background: #dbdbdb;
+}
+
+.btn-suggest, .btn-more {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #efefef;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-suggest:hover, .btn-more:hover {
+  background: #dbdbdb;
+}
+
+.stats {
+  display: flex;
+  gap: 40px;
+}
+
+.stat {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.stat-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.stat-btn:hover .stat-label {
+  text-decoration: underline;
+}
+
+.stat-num {
+  font-size: 16px;
+  font-weight: 700;
+  color: #262626;
+}
+
+.stat-label {
+  font-size: 16px;
+  color: #262626;
+}
+
+.bio {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.full-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.bio-line {
+  font-size: 14px;
+  color: #262626;
+  line-height: 1.5;
+}
+
+.website {
+  font-size: 14px;
+  font-weight: 600;
+  color: #00376b;
+}
+
+.website:hover {
+  text-decoration: underline;
+}

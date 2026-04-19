@@ -1,0 +1,50 @@
+.app {
+  min-height: 100vh;
+  background: #fafafa;
+}
+
+.main-content {
+  max-width: 935px;
+  margin: 0 auto;
+  padding: 30px 20px 0;
+}
+
+.tab-divider {
+  border-top: 1px solid #dbdbdb;
+  margin-top: 16px;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  margin-bottom: 0;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8e8e8e;
+  border-top: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  margin-top: -1px;
+}
+
+.tab-btn.active {
+  color: #262626;
+  border-top-color: #262626;
+}
+
+.tab-btn:hover:not(.active) {
+  color: #262626;
+}
