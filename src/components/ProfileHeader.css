@@ -10,6 +10,19 @@
   flex-shrink: 0;
 }
 
+.avatar-story-btn {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.avatar-story-btn:hover .avatar-ring {
+  opacity: 0.85;
+}
+
 .avatar-ring {
   width: 150px;
   height: 150px;
