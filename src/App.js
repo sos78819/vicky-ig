@@ -9,20 +9,20 @@ import './App.css';
 import pic1 from './assets/pic/DSC02075.jpg';
 import pic2 from './assets/pic/DSC02137.jpg';
 import pic3 from './assets/pic/DSC02323.jpg';
-import pic4 from './assets/pic/Miss this taste.jpg';
-import pic5 from './assets/pic/On my way.PNG';
-import pic6 from './assets/pic/Starry sky.JPG';
-import pic7 from './assets/pic/Still moved.JPG';
-import pic8 from './assets/pic/keep going on.JPG';
+import pic4 from './assets/pic/Missthistaste.jpg';
+import pic5 from './assets/pic/Onmyway.jpg';
+import pic6 from './assets/pic/Starrysky.jpg';
+import pic7 from './assets/pic/Stillmoved.jpg';
+import pic8 from './assets/pic/keepgoingon.jpg';
 
 const PICS = [pic1, pic2, pic3, pic4, pic5, pic6, pic7, pic8];
 
 const mockUser = {
-  username: 'your.username',
-  fullName: '你的名字',
+  username: '姚可珣',
+  fullName: 'kexun_yao',
   bio: '✨ 生活紀錄者\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
   website: 'linktr.ee/yourlink',
-  postsCount: 42,
+  postsCount: 8,
   followersCount: 1284,
   followingCount: 368,
   avatarColor: '#c9c9c9',
@@ -37,26 +37,14 @@ const mockHighlights = [
   { id: 5, label: '工作', image: pic7 },
 ];
 
-const COLORS = [
-  '#e8c8a0','#a0c8e8','#c8e8a0','#e8a0c8','#e8e0a0',
-  '#a0e8c8','#c8a0e8','#e8b0a0','#a0b0e8','#b0e8a0',
-  '#e8d0b0','#b0d0e8','#d0b0e8','#e8b0d0','#b0e8d0',
-  '#d0e8b0','#e8c0b0','#b0c0e8','#c0b0e8','#e8b0c0',
-  '#c0e8b0','#e8d0c0','#c0d0e8','#d0c0e8','#e8c0d0',
-  '#c0e8d0','#d0e8c0','#e8c8b8','#b8c8e8','#c8b8e8',
-  '#e8b8c8','#c8e8b8','#e8d8b8','#b8d8e8','#d8b8e8',
-  '#e8b8d8','#b8e8d8','#d8e8b8','#e8c8c0','#c0c8e8',
-  '#c8c0e8','#e8c0c8','#c8e8c0','#e8d8c0',
-];
 
-const mockPosts = Array.from({ length: 42 }, (_, i) => ({
+const mockPosts = PICS.map((image, i) => ({
   id: i + 1,
-  image: PICS[i % PICS.length],
-  color: COLORS[i % COLORS.length],
+  image,
   likes: Math.floor(Math.random() * 800) + 20,
   comments: Math.floor(Math.random() * 60) + 1,
-  caption: ['今天天氣很好 ☀️', '週末出遊記錄 📷', '最近愛上這家咖啡廳 ☕', '生活中的小確幸 🌸', '新作品出爐！', '好友聚會 🎉'][i % 6],
-  timeAgo: ['1小時前', '2天前', '1週前', '3天前', '5天前', '2週前'][i % 6],
+  caption: ['今天天氣很好 ☀️', '週末出遊記錄 📷', '最近愛上這家咖啡廳 ☕', '生活中的小確幸 🌸', '新作品出爐！', '好友聚會 🎉', '新作品出爐！', '最近愛上這家咖啡廳 ☕'][i],
+  timeAgo: ['1小時前', '2天前', '1週前', '3天前', '5天前', '2週前', '1個月前', '3週前'][i],
 }));
 
 export default function App() {

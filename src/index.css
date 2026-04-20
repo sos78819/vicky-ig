@@ -9,6 +9,7 @@ body {
   background-color: #fafafa;
   color: #262626;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 a {

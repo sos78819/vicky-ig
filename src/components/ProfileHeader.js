@@ -1,5 +1,6 @@
 import React from 'react';
 import './ProfileHeader.css';
+import avatar from '../assets/avatar.png';
 
 function formatCount(n) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
@@ -12,7 +13,7 @@ export default function ProfileHeader({ user, isFollowing, onFollow }) {
     <header className="profile-header">
       <div className="avatar-wrap">
         <div className="avatar-ring">
-          <div className="avatar" />
+          <div className="avatar" style={{ backgroundImage: `url(${avatar})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
         </div>
         <button className="avatar-add">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
