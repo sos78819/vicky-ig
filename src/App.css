@@ -48,3 +48,13 @@
 .tab-btn:hover:not(.active) {
   color: #262626;
 }
+
+@media (max-width: 480px) {
+  .main-content {
+    padding-top: 12px;
+  }
+  .tabs {
+    gap: 0;
+    justify-content: space-around;
+  }
+}

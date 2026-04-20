@@ -25,7 +25,13 @@ export default function PostsGrid({ posts, activeTab, onPostClick }) {
           className="post-cell"
           onClick={() => onPostClick(post)}
         >
-          <div className="post-thumb" style={{ background: post.color }}>
+          <div
+            className="post-thumb"
+            style={post.image
+              ? { backgroundImage: `url(${post.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+              : { background: post.color }
+            }
+          >
             {activeTab === 'reels' && (
               <div className="reel-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="white">

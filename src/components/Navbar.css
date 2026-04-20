@@ -84,3 +84,12 @@
   background: #c9c9c9;
   border-radius: 50%;
 }
+
+@media (max-width: 480px) {
+  .navbar-search {
+    display: none;
+  }
+  .navbar-inner {
+    padding: 0 12px;
+  }
+}

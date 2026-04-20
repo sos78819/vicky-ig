@@ -6,6 +6,17 @@ import PostsGrid from './components/PostsGrid';
 import PostModal from './components/PostModal';
 import './App.css';
 
+import pic1 from './assets/pic/DSC02075.jpg';
+import pic2 from './assets/pic/DSC02137.jpg';
+import pic3 from './assets/pic/DSC02323.jpg';
+import pic4 from './assets/pic/Miss this taste.jpg';
+import pic5 from './assets/pic/On my way.PNG';
+import pic6 from './assets/pic/Starry sky.JPG';
+import pic7 from './assets/pic/Still moved.JPG';
+import pic8 from './assets/pic/keep going on.JPG';
+
+const PICS = [pic1, pic2, pic3, pic4, pic5, pic6, pic7, pic8];
+
 const mockUser = {
   username: 'your.username',
   fullName: '你的名字',
@@ -19,11 +30,11 @@ const mockUser = {
 };
 
 const mockHighlights = [
-  { id: 1, label: '旅遊', color: '#f9a825' },
-  { id: 2, label: '美食', color: '#e91e8c' },
-  { id: 3, label: '日常', color: '#29b6f6' },
-  { id: 4, label: '攝影', color: '#66bb6a' },
-  { id: 5, label: '工作', color: '#ab47bc' },
+  { id: 1, label: '旅遊', image: pic5 },
+  { id: 2, label: '美食', image: pic4 },
+  { id: 3, label: '日常', image: pic8 },
+  { id: 4, label: '攝影', image: pic1 },
+  { id: 5, label: '工作', image: pic7 },
 ];
 
 const COLORS = [
@@ -40,6 +51,7 @@ const COLORS = [
 
 const mockPosts = Array.from({ length: 42 }, (_, i) => ({
   id: i + 1,
+  image: PICS[i % PICS.length],
   color: COLORS[i % COLORS.length],
   likes: Math.floor(Math.random() * 800) + 20,
   comments: Math.floor(Math.random() * 60) + 1,

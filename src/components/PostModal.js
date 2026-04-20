@@ -24,7 +24,13 @@ export default function PostModal({ post, user, onClose }) {
         </svg>
       </button>
       <div className="modal-inner" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-image" style={{ background: post.color }} />
+        <div
+          className="modal-image"
+          style={post.image
+            ? { backgroundImage: `url(${post.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : { background: post.color }
+          }
+        />
         <div className="modal-side">
           <div className="modal-header">
             <div className="modal-avatar" />

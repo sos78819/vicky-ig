@@ -211,3 +211,23 @@
 .post-comment-btn:hover {
   color: #00376b;
 }
+
+@media (max-width: 480px) {
+  .modal-inner {
+    flex-direction: column;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .modal-image {
+    flex: none;
+    height: 56vw;
+    min-height: 0;
+  }
+  .modal-side {
+    width: 100%;
+    flex: 1;
+    overflow-y: auto;
+  }
+}

@@ -184,3 +184,29 @@
 .website:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 480px) {
+  .profile-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  .avatar-ring {
+    width: 90px;
+    height: 90px;
+  }
+  .profile-info {
+    width: 100%;
+    gap: 12px;
+  }
+  .profile-top {
+    justify-content: center;
+  }
+  .stats {
+    justify-content: space-around;
+    gap: 0;
+  }
+  .stat-num, .stat-label {
+    font-size: 14px;
+  }
+}
