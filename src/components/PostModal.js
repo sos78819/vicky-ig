@@ -1,25 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './PostModal.css';
 
-export default function PostModal({ post, user, onClose }) {
+export default function PostModal({ post, user, onClose, onNext, onPrev }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [comment, setComment] = useState('');
+  const touchStartY = useRef(null);
 
   useEffect(() => {
-    const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+    setLiked(false);
+    setSaved(false);
+    setComment('');
+  }, [post.id]);
+
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') onNext?.();
+      if (e.key === 'ArrowLeft') onPrev?.();
+    };
     document.addEventListener('keydown', handleKey);
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKey);
       document.body.style.overflow = '';
     };
-  }, [onClose]);
+  }, [onClose, onNext, onPrev]);
+
+  const handleTouchStart = (e) => {
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartY.current === null) return;
+    const delta = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(delta) > 60) {
+      if (delta > 0) onNext?.();
+      else onPrev?.();
+    }
+    touchStartY.current = null;
+  };
+
+  const avatarStyle = user.avatarImg
+    ? { backgroundImage: `url(${user.avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+    : {};
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <button className="modal-close">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+      <button className="modal-close" onClick={onClose}>
+        <svg width="18" height="18" viewBox="0 0 24 24">
           <path d="M18 6L6 18M6 6l12 12" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
         </svg>
       </button>
@@ -27,13 +56,15 @@ export default function PostModal({ post, user, onClose }) {
         <div
           className="modal-image"
           style={post.image
-            ? { backgroundImage: `url(${post.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            ? { backgroundImage: `url(${post.image})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#000' }
             : { background: post.color }
           }
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         />
         <div className="modal-side">
           <div className="modal-header">
-            <div className="modal-avatar" />
+            <div className="modal-avatar" style={avatarStyle} />
             <div>
               <p className="modal-username">{user.username}</p>
               <p className="modal-location">台北，台灣</p>
@@ -47,7 +78,7 @@ export default function PostModal({ post, user, onClose }) {
 
           <div className="modal-comments">
             <div className="comment-item">
-              <div className="comment-avatar" />
+              <div className="comment-avatar" style={avatarStyle} />
               <div className="comment-body">
                 <span className="comment-user">{user.username}</span>
                 <span className="comment-text"> {post.caption}</span>

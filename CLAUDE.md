@@ -31,7 +31,7 @@ src/
 - `mockPosts` — 42 筆貼文（顏色佔位圖）
 
 ## 開發規範
-- 不引入新 dependency（除非任務明確要求）
+- 可引入新 dependency
 - CSS 類名用 kebab-case
 - 元件各自有對應 .css，不混用
 - 資料統一在 App.js 管理，向下 props 傳遞

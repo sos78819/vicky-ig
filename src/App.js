@@ -118,6 +118,14 @@ export default function App() {
           post={selectedPost}
           user={mockUser}
           onClose={() => setSelectedPost(null)}
+          onNext={() => {
+            const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
+            setSelectedPost(idx < mockPosts.length - 1 ? mockPosts[idx + 1] : null);
+          }}
+          onPrev={() => {
+            const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
+            setSelectedPost(idx > 0 ? mockPosts[idx - 1] : null);
+          }}
         />
       )}
       {storyOpen && (
