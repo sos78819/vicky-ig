@@ -6,9 +6,10 @@ import PostsGrid from './components/PostsGrid';
 import PostModal from './components/PostModal';
 import MobileFeed from './components/MobileFeed';
 import StoryViewer from './components/StoryViewer';
-import avatar from './assets/avatar.png';
 import './App.css';
 
+// ── 預設使用者資產 ──────────────────────────────
+import avatar from './assets/avatar.png';
 import pic1 from './assets/pic/DSC02075.jpg';
 import pic2 from './assets/pic/DSC02137.jpg';
 import pic3 from './assets/pic/DSC02323.jpg';
@@ -18,45 +19,86 @@ import pic6 from './assets/pic/Starrysky.jpg';
 import pic7 from './assets/pic/Stillmoved.jpg';
 import pic8 from './assets/pic/keepgoingon.jpg';
 
-const PICS = [pic1, pic2, pic3, pic4, pic5, pic6, pic7, pic8];
+// ── user_01 資產 ────────────────────────────────
+import user01Avatar from './assets/user_01.png';
+import user01pic1 from './assets/pic/user_01/friut.png';
 
-const mockUser = {
-  username: '姚可珣',
-  fullName: 'kexun_yao',
-  bio: '✨ 生活紀錄者\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
-  website: 'linktr.ee/yourlink',
-  postsCount: 8,
-  followersCount: 1284,
-  followingCount: 368,
-  avatarImg: avatar,
-  isVerified: false,
-};
-
-const mockStory = {
-  image: pic8,
-  text: 'Keep going!!',
-  timeAgo: '剛剛',
-};
-
-const mockHighlights = [
-  { id: 1, label: '旅遊', image: pic5 },
-  { id: 2, label: '美食', image: pic4 },
-  { id: 3, label: '日常', image: pic8 },
-  { id: 4, label: '攝影', image: pic1 },
-  { id: 5, label: '工作', image: pic7 },
+// ── 共用常數 ────────────────────────────────────
+const CAPTIONS = [
+  '今天天氣很好 ☀️', '週末出遊記錄 📷', '最近愛上這家咖啡廳 ☕',
+  '生活中的小確幸 🌸', '新作品出爐！', '好友聚會 🎉',
+  '新作品出爐！', '最近愛上這家咖啡廳 ☕',
 ];
+const TIME_AGO = [
+  '1小時前', '2天前', '1週前', '3天前',
+  '5天前', '2週前', '1個月前', '3週前',
+];
+const HIGHLIGHT_LABELS = ['旅遊', '美食', '日常', '攝影', '工作'];
 
+// ── 工廠函式 ────────────────────────────────────
+function buildPosts(pics) {
+  return pics.map((image, i) => ({
+    id: i + 1,
+    image,
+    likes: Math.floor(Math.random() * 800) + 20,
+    comments: Math.floor(Math.random() * 60) + 1,
+    caption: CAPTIONS[i % CAPTIONS.length],
+    timeAgo: TIME_AGO[i % TIME_AGO.length],
+  }));
+}
 
-const mockPosts = PICS.map((image, i) => ({
-  id: i + 1,
-  image,
-  likes: Math.floor(Math.random() * 800) + 20,
-  comments: Math.floor(Math.random() * 60) + 1,
-  caption: ['今天天氣很好 ☀️', '週末出遊記錄 📷', '最近愛上這家咖啡廳 ☕', '生活中的小確幸 🌸', '新作品出爐！', '好友聚會 🎉', '新作品出爐！', '最近愛上這家咖啡廳 ☕'][i],
-  timeAgo: ['1小時前', '2天前', '1週前', '3天前', '5天前', '2週前', '1個月前', '3週前'][i],
-}));
+function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) {
+  const posts = buildPosts(pics);
+  const highlights = pics.slice(0, 5).map((image, i) => ({
+    id: i + 1,
+    label: HIGHLIGHT_LABELS[i],
+    image,
+  }));
+  return {
+    user: { ...userBase, avatarImg, postsCount: posts.length },
+    posts,
+    highlights,
+    story: { image: pics[0], text: storyText, timeAgo: '剛剛' },
+  };
+}
 
+// ── 使用者登錄表 ────────────────────────────────
+const USER_REGISTRY = {
+  default: buildConfig({
+    userBase: {
+      username: '姚可珣',
+      fullName: 'kexun_yao',
+      bio: '✨ 生活紀錄者\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
+      website: 'linktr.ee/yourlink',
+      followersCount: 1284,
+      followingCount: 368,
+      isVerified: false,
+    },
+    avatarImg: avatar,
+    pics: [pic1, pic2, pic3, pic4, pic5, pic6, pic7, pic8],
+    storyText: 'Keep going!!',
+  }),
+
+  user_01: buildConfig({
+    userBase: {
+      username: '水果',
+      fullName: 'friut',
+      bio: '✨ 生活紀錄者\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
+      website: 'linktr.ee/yourlink',
+      followersCount: 1284,
+      followingCount: 368,
+      isVerified: false,
+    },
+    avatarImg: user01Avatar,
+    pics: [user01pic1],
+  }),
+};
+
+// ── 主元件 ──────────────────────────────────────
 export default function App() {
+  const urlUser = new URLSearchParams(window.location.search).get('user') || 'default';
+  const { user, posts, highlights, story } = USER_REGISTRY[urlUser] ?? USER_REGISTRY.default;
+
   const [activeTab, setActiveTab] = useState('posts');
   const [selectedPost, setSelectedPost] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -71,15 +113,15 @@ export default function App() {
 
   return (
     <div className="app">
-      <Navbar username={mockUser.username} />
+      <Navbar username={user.username} />
       <main className="main-content">
         <ProfileHeader
-          user={mockUser}
+          user={user}
           isFollowing={isFollowing}
           onFollow={() => setIsFollowing(!isFollowing)}
           onAvatarClick={() => setStoryOpen(true)}
         />
-        <StoryHighlights highlights={mockHighlights} />
+        <StoryHighlights highlights={highlights} />
         <div className="tab-divider" />
         <div className="tabs">
           <button
@@ -116,32 +158,32 @@ export default function App() {
           </button>
         </div>
         <PostsGrid
-          posts={mockPosts}
+          posts={posts}
           activeTab={activeTab}
           onPostClick={setSelectedPost}
         />
       </main>
       {selectedPost && (
         isMobile
-          ? <MobileFeed posts={mockPosts} startId={selectedPost.id} user={mockUser} onClose={() => setSelectedPost(null)} />
+          ? <MobileFeed posts={posts} startId={selectedPost.id} user={user} onClose={() => setSelectedPost(null)} />
           : <PostModal
               post={selectedPost}
-              user={mockUser}
+              user={user}
               onClose={() => setSelectedPost(null)}
               onNext={() => {
-                const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
-                setSelectedPost(idx < mockPosts.length - 1 ? mockPosts[idx + 1] : null);
+                const idx = posts.findIndex(p => p.id === selectedPost.id);
+                setSelectedPost(idx < posts.length - 1 ? posts[idx + 1] : null);
               }}
               onPrev={() => {
-                const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
-                setSelectedPost(idx > 0 ? mockPosts[idx - 1] : null);
+                const idx = posts.findIndex(p => p.id === selectedPost.id);
+                setSelectedPost(idx > 0 ? posts[idx - 1] : null);
               }}
             />
       )}
       {storyOpen && (
         <StoryViewer
-          story={mockStory}
-          user={mockUser}
+          story={story}
+          user={user}
           onClose={() => setStoryOpen(false)}
         />
       )}

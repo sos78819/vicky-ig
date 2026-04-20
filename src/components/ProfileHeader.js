@@ -1,5 +1,4 @@
 import './ProfileHeader.css';
-import avatar from '../assets/avatar.png';
 
 function formatCount(n) {
   if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
@@ -13,7 +12,7 @@ export default function ProfileHeader({ user, isFollowing, onFollow, onAvatarCli
       <div className="avatar-wrap">
         <button className="avatar-story-btn" onClick={onAvatarClick} aria-label="查看限時動態">
           <div className="avatar-ring">
-            <div className="avatar" style={{ backgroundImage: `url(${avatar})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
+            <div className="avatar" style={{ backgroundImage: `url(${user.avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
           </div>
         </button>
         <button className="avatar-add">
