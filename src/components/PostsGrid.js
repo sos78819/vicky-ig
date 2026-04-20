@@ -28,7 +28,7 @@ export default function PostsGrid({ posts, activeTab, onPostClick }) {
           <div
             className="post-thumb"
             style={post.image
-              ? { backgroundImage: `url(${post.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+              ? { backgroundImage: `url(${post.image})`, backgroundSize: 'cover', backgroundPosition: 'top center' }
               : { background: post.color }
             }
           >
