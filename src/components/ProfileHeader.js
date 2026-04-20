@@ -1,4 +1,3 @@
-import React from 'react';
 import './ProfileHeader.css';
 import avatar from '../assets/avatar.png';
 
@@ -8,13 +7,15 @@ function formatCount(n) {
   return n.toLocaleString();
 }
 
-export default function ProfileHeader({ user, isFollowing, onFollow }) {
+export default function ProfileHeader({ user, isFollowing, onFollow, onAvatarClick }) {
   return (
     <header className="profile-header">
       <div className="avatar-wrap">
-        <div className="avatar-ring">
-          <div className="avatar" style={{ backgroundImage: `url(${avatar})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-        </div>
+        <button className="avatar-story-btn" onClick={onAvatarClick} aria-label="查看限時動態">
+          <div className="avatar-ring">
+            <div className="avatar" style={{ backgroundImage: `url(${avatar})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
+          </div>
+        </button>
         <button className="avatar-add">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
             <path d="M12 4v16m8-8H4" stroke="white" strokeWidth="3" strokeLinecap="round"/>

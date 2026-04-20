@@ -4,6 +4,8 @@ import ProfileHeader from './components/ProfileHeader';
 import StoryHighlights from './components/StoryHighlights';
 import PostsGrid from './components/PostsGrid';
 import PostModal from './components/PostModal';
+import StoryViewer from './components/StoryViewer';
+import avatar from './assets/avatar.png';
 import './App.css';
 
 import pic1 from './assets/pic/DSC02075.jpg';
@@ -25,8 +27,14 @@ const mockUser = {
   postsCount: 8,
   followersCount: 1284,
   followingCount: 368,
-  avatarColor: '#c9c9c9',
+  avatarImg: avatar,
   isVerified: false,
+};
+
+const mockStory = {
+  image: pic8,
+  text: 'Keep going!!',
+  timeAgo: '剛剛',
 };
 
 const mockHighlights = [
@@ -51,6 +59,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('posts');
   const [selectedPost, setSelectedPost] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
 
   return (
     <div className="app">
@@ -60,6 +69,7 @@ export default function App() {
           user={mockUser}
           isFollowing={isFollowing}
           onFollow={() => setIsFollowing(!isFollowing)}
+          onAvatarClick={() => setStoryOpen(true)}
         />
         <StoryHighlights highlights={mockHighlights} />
         <div className="tab-divider" />
@@ -108,6 +118,13 @@ export default function App() {
           post={selectedPost}
           user={mockUser}
           onClose={() => setSelectedPost(null)}
+        />
+      )}
+      {storyOpen && (
+        <StoryViewer
+          story={mockStory}
+          user={mockUser}
+          onClose={() => setStoryOpen(false)}
         />
       )}
     </div>
