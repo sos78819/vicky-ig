@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import ProfileHeader from './components/ProfileHeader';
 import StoryHighlights from './components/StoryHighlights';
 import PostsGrid from './components/PostsGrid';
 import PostModal from './components/PostModal';
+import MobileFeed from './components/MobileFeed';
 import StoryViewer from './components/StoryViewer';
 import avatar from './assets/avatar.png';
 import './App.css';
@@ -60,6 +61,13 @@ export default function App() {
   const [selectedPost, setSelectedPost] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 480);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= 480);
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   return (
     <div className="app">
@@ -114,19 +122,21 @@ export default function App() {
         />
       </main>
       {selectedPost && (
-        <PostModal
-          post={selectedPost}
-          user={mockUser}
-          onClose={() => setSelectedPost(null)}
-          onNext={() => {
-            const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
-            setSelectedPost(idx < mockPosts.length - 1 ? mockPosts[idx + 1] : null);
-          }}
-          onPrev={() => {
-            const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
-            setSelectedPost(idx > 0 ? mockPosts[idx - 1] : null);
-          }}
-        />
+        isMobile
+          ? <MobileFeed posts={mockPosts} startId={selectedPost.id} user={mockUser} onClose={() => setSelectedPost(null)} />
+          : <PostModal
+              post={selectedPost}
+              user={mockUser}
+              onClose={() => setSelectedPost(null)}
+              onNext={() => {
+                const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
+                setSelectedPost(idx < mockPosts.length - 1 ? mockPosts[idx + 1] : null);
+              }}
+              onPrev={() => {
+                const idx = mockPosts.findIndex(p => p.id === selectedPost.id);
+                setSelectedPost(idx > 0 ? mockPosts[idx - 1] : null);
+              }}
+            />
       )}
       {storyOpen && (
         <StoryViewer
