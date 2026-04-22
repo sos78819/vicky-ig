@@ -1,7 +1,23 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import './Navbar.css';
 
-export default function Navbar({ username }) {
+export default function Navbar({ username, avatarImg, users = [], activeUserId, onSwitchUser }) {
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClick = (e) => {
+      if (!dropdownRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [open]);
+
+  const avatarStyle = avatarImg
+    ? { backgroundImage: `url(${avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+    : {};
+
   return (
     <nav className="navbar">
       <div className="navbar-inner">
@@ -49,9 +65,42 @@ export default function Navbar({ username }) {
               <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
             </svg>
           </button>
-          <button className="avatar-btn" title="個人檔案">
-            <div className="nav-avatar" />
-          </button>
+
+          <div className="nav-account-wrap" ref={dropdownRef}>
+            <button
+              className="avatar-btn"
+              title="切換帳號"
+              onClick={() => setOpen(v => !v)}
+            >
+              <div className="nav-avatar" style={avatarStyle} />
+            </button>
+
+            {open && (
+              <div className="account-dropdown">
+                <p className="dropdown-label">切換帳號</p>
+                {users.map(u => (
+                  <button
+                    key={u.id}
+                    className={`dropdown-user ${u.id === activeUserId ? 'active' : ''}`}
+                    onClick={() => { onSwitchUser(u.id); setOpen(false); }}
+                  >
+                    <div
+                      className="dropdown-avatar"
+                      style={u.avatarImg
+                        ? { backgroundImage: `url(${u.avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                        : {}}
+                    />
+                    <span>{u.username}</span>
+                    {u.id === activeUserId && (
+                      <svg className="dropdown-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0095f6" strokeWidth="2.5">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </nav>

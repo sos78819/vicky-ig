@@ -94,10 +94,28 @@ const USER_REGISTRY = {
   }),
 };
 
+// ── 帳號清單（供 Navbar 使用）──────────────────
+export const USER_LIST = Object.entries(USER_REGISTRY).map(([id, cfg]) => ({
+  id,
+  username: cfg.user.username,
+  avatarImg: cfg.user.avatarImg,
+}));
+
 // ── 主元件 ──────────────────────────────────────
 export default function App() {
-  const urlUser = new URLSearchParams(window.location.search).get('user') || 'default';
-  const { user, posts, highlights, story } = USER_REGISTRY[urlUser] ?? USER_REGISTRY.default;
+  const [activeUserId, setActiveUserId] = useState(() => {
+    const urlUser = new URLSearchParams(window.location.search).get('user');
+    return urlUser || localStorage.getItem('ig-active-user') || 'default';
+  });
+
+  const { user, posts, highlights, story } =
+    USER_REGISTRY[activeUserId] ?? USER_REGISTRY.default;
+
+  const switchUser = (id) => {
+    setActiveUserId(id);
+    localStorage.setItem('ig-active-user', id);
+    setSelectedPost(null);
+  };
 
   const [activeTab, setActiveTab] = useState('posts');
   const [selectedPost, setSelectedPost] = useState(null);
@@ -113,7 +131,13 @@ export default function App() {
 
   return (
     <div className="app">
-      <Navbar username={user.username} />
+      <Navbar
+        username={user.username}
+        avatarImg={user.avatarImg}
+        users={USER_LIST}
+        activeUserId={activeUserId}
+        onSwitchUser={switchUser}
+      />
       <main className="main-content">
         <ProfileHeader
           user={user}
