@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './MobileFeed.css';
 
+function formatPostedAt(isoStr) {
+  if (!isoStr) return '';
+  const date = new Date(isoStr);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}年${m}月${d}日`;
+}
+
 function FeedPost({ post, user }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -35,7 +44,7 @@ function FeedPost({ post, user }) {
         <div className="feed-avatar" style={avatarStyle} />
         <div className="feed-user-info">
           <p className="feed-username">{user.username}</p>
-          <p className="feed-location">台北，台灣</p>
+          <p className="feed-location">{formatPostedAt(post.postedAt)}</p>
         </div>
         <button className="feed-more">
           <svg width="20" height="4" viewBox="0 0 20 4" fill="#262626">
