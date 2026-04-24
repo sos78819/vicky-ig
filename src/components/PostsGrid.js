@@ -39,6 +39,14 @@ export default function PostsGrid({ posts, activeTab, onPostClick }) {
                 </svg>
               </div>
             )}
+            {post.images?.length > 1 && (
+              <div className="multi-photo-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="6" width="14" height="14" rx="2" fill="white"/>
+                  <path d="M6 2h14a2 2 0 012 2v14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              </div>
+            )}
           </div>
           <div className="post-overlay">
             <div className="overlay-stat">

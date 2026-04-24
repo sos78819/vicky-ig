@@ -21,6 +21,13 @@
   transition: filter 0.15s;
 }
 
+.multi-photo-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  pointer-events: none;
+}
+
 .reel-badge {
   position: absolute;
   top: 8px;

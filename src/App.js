@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import ProfileHeader from './components/ProfileHeader';
 import StoryHighlights from './components/StoryHighlights';
@@ -6,6 +6,7 @@ import PostsGrid from './components/PostsGrid';
 import PostModal from './components/PostModal';
 import MobileFeed from './components/MobileFeed';
 import StoryViewer from './components/StoryViewer';
+import { user02Posts, hasUser02Structure, loadUser02Captions } from './utils/loadUser02';
 import './App.css';
 
 // ── 預設使用者資產 ──────────────────────────────
@@ -29,16 +30,14 @@ const CAPTIONS = [
   '生活中的小確幸 🌸', '新作品出爐！', '好友聚會 🎉',
   '新作品出爐！', '最近愛上這家咖啡廳 ☕',
 ];
-const TIME_AGO = [
-  '1小時前', '2天前', '1週前', '3天前',
-  '5天前', '2週前', '1個月前', '3週前',
-];
+const TIME_AGO = ['1小時前', '2天前', '1週前', '3天前', '5天前', '2週前', '1個月前', '3週前'];
 const HIGHLIGHT_LABELS = ['旅遊', '美食', '日常', '攝影', '工作'];
 
 // ── 工廠函式 ────────────────────────────────────
 function buildPosts(pics) {
   return pics.map((image, i) => ({
     id: i + 1,
+    images: [image],
     image,
     likes: Math.floor(Math.random() * 800) + 20,
     comments: Math.floor(Math.random() * 60) + 1,
@@ -59,6 +58,30 @@ function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) 
     posts,
     highlights,
     story: { image: pics[0], text: storyText, timeAgo: '剛剛' },
+  };
+}
+
+// ── user_02 動態設定（資料夾結構）──────────────
+function buildUser02Config(posts) {
+  return {
+    user: {
+      username: '吳芯羽',
+      fullName: 'Xinyu_Wu',
+      bio: '❤️芯美集團\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
+      website: 'linktr.ee/yourlink',
+      followersCount: 1284,
+      followingCount: 368,
+      avatarImg: user01Avatar, // 請新增 src/assets/user_02.png 替換
+      isVerified: false,
+      postsCount: posts.length,
+    },
+    posts,
+    highlights: posts.slice(0, 5).map((p, i) => ({
+      id: i + 1,
+      label: HIGHLIGHT_LABELS[i],
+      image: p.image,
+    })),
+    story: { image: posts[0]?.image, text: '✨', timeAgo: '剛剛' },
   };
 }
 
@@ -92,14 +115,18 @@ const USER_REGISTRY = {
     avatarImg: user01Avatar,
     pics: [user01pic1],
   }),
+
+  user_02: hasUser02Structure ? buildUser02Config(user02Posts) : null,
 };
 
 // ── 帳號清單（供 Navbar 使用）──────────────────
-export const USER_LIST = Object.entries(USER_REGISTRY).map(([id, cfg]) => ({
-  id,
-  username: cfg.user.username,
-  avatarImg: cfg.user.avatarImg,
-}));
+export const USER_LIST = Object.entries(USER_REGISTRY)
+  .filter(([, cfg]) => cfg !== null)
+  .map(([id, cfg]) => ({
+    id,
+    username: cfg.user.username,
+    avatarImg: cfg.user.avatarImg,
+  }));
 
 // ── 主元件 ──────────────────────────────────────
 export default function App() {
@@ -108,8 +135,23 @@ export default function App() {
     return urlUser || localStorage.getItem('ig-active-user') || 'default';
   });
 
-  const { user, posts, highlights, story } =
-    USER_REGISTRY[activeUserId] ?? USER_REGISTRY.default;
+  // user_02 caption 非同步載入
+  const [user02CaptionedPosts, setUser02CaptionedPosts] = useState(null);
+  useEffect(() => {
+    if (activeUserId !== 'user_02' || !hasUser02Structure) return;
+    if (user02CaptionedPosts) return;
+    loadUser02Captions(user02Posts).then(setUser02CaptionedPosts);
+  }, [activeUserId, user02CaptionedPosts]);
+
+  const config = useMemo(() => {
+    const base = USER_REGISTRY[activeUserId] ?? USER_REGISTRY.default;
+    if (activeUserId === 'user_02' && base && user02CaptionedPosts) {
+      return { ...base, posts: user02CaptionedPosts };
+    }
+    return base;
+  }, [activeUserId, user02CaptionedPosts]);
+
+  const { user, posts, highlights, story } = config;
 
   const switchUser = (id) => {
     setActiveUserId(id);
@@ -205,11 +247,7 @@ export default function App() {
             />
       )}
       {storyOpen && (
-        <StoryViewer
-          story={story}
-          user={user}
-          onClose={() => setStoryOpen(false)}
-        />
+        <StoryViewer story={story} user={user} onClose={() => setStoryOpen(false)} />
       )}
     </div>
   );

@@ -5,19 +5,32 @@ export default function PostModal({ post, user, onClose, onNext, onPrev }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [comment, setComment] = useState('');
-  const touchStartY = useRef(null);
+  const [carouselIdx, setCarouselIdx] = useState(0);
+
+  const images = post.images?.length > 0 ? post.images : [post.image];
+  const carouselIdxRef = useRef(0);
+  carouselIdxRef.current = carouselIdx;
+  const imagesLenRef = useRef(images.length);
+  imagesLenRef.current = images.length;
 
   useEffect(() => {
     setLiked(false);
     setSaved(false);
     setComment('');
+    setCarouselIdx(0);
   }, [post.id]);
 
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') onNext?.();
-      if (e.key === 'ArrowLeft') onPrev?.();
+      if (e.key === 'ArrowRight') {
+        if (carouselIdxRef.current < imagesLenRef.current - 1) setCarouselIdx(i => i + 1);
+        else onNext?.();
+      }
+      if (e.key === 'ArrowLeft') {
+        if (carouselIdxRef.current > 0) setCarouselIdx(i => i - 1);
+        else onPrev?.();
+      }
     };
     document.addEventListener('keydown', handleKey);
     document.body.style.overflow = 'hidden';
@@ -27,23 +40,11 @@ export default function PostModal({ post, user, onClose, onNext, onPrev }) {
     };
   }, [onClose, onNext, onPrev]);
 
-  const handleTouchStart = (e) => {
-    touchStartY.current = e.touches[0].clientY;
-  };
-
-  const handleTouchEnd = (e) => {
-    if (touchStartY.current === null) return;
-    const delta = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(delta) > 60) {
-      if (delta > 0) onNext?.();
-      else onPrev?.();
-    }
-    touchStartY.current = null;
-  };
-
   const avatarStyle = user.avatarImg
     ? { backgroundImage: `url(${user.avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : {};
+
+  const currentImage = images[carouselIdx] ?? post.image;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -53,15 +54,36 @@ export default function PostModal({ post, user, onClose, onNext, onPrev }) {
         </svg>
       </button>
       <div className="modal-inner" onClick={(e) => e.stopPropagation()}>
-        <div
-          className="modal-image"
-          style={post.image
-            ? { backgroundImage: `url(${post.image})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#000' }
-            : { background: post.color }
-          }
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        />
+        <div className="modal-image-wrap">
+          <div
+            className="modal-image"
+            style={currentImage
+              ? { backgroundImage: `url(${currentImage})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#000' }
+              : { background: post.color }
+            }
+          />
+          {images.length > 1 && carouselIdx > 0 && (
+            <button className="carousel-arrow carousel-arrow-left" onClick={() => setCarouselIdx(i => i - 1)}>
+              <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 1L1 7l6 6"/>
+              </svg>
+            </button>
+          )}
+          {images.length > 1 && carouselIdx < images.length - 1 && (
+            <button className="carousel-arrow carousel-arrow-right" onClick={() => setCarouselIdx(i => i + 1)}>
+              <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 1l6 6-6 6"/>
+              </svg>
+            </button>
+          )}
+          {images.length > 1 && (
+            <div className="carousel-dots">
+              {images.map((_, i) => (
+                <button key={i} className={`carousel-dot ${i === carouselIdx ? 'active' : ''}`} onClick={() => setCarouselIdx(i)} />
+              ))}
+            </div>
+          )}
+        </div>
         <div className="modal-side">
           <div className="modal-header">
             <div className="modal-avatar" style={avatarStyle} />

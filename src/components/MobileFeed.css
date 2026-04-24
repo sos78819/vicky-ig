@@ -73,9 +73,37 @@
   align-items: center;
 }
 
+.feed-image-wrap {
+  position: relative;
+  width: 100%;
+}
+
 .feed-image {
   width: 100%;
   aspect-ratio: 1;
+}
+
+.feed-carousel-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.feed-carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+  transition: background 0.15s;
+  display: block;
+}
+
+.feed-carousel-dot.active {
+  background: #0095f6;
 }
 
 .feed-actions {

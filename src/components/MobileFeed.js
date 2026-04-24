@@ -4,14 +4,30 @@ import './MobileFeed.css';
 function FeedPost({ post, user }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const touchStartX = useRef(null);
+
+  const images = post.images?.length > 0 ? post.images : [post.image];
+  const currentImage = images[carouselIdx] ?? post.image;
 
   const avatarStyle = user.avatarImg
     ? { backgroundImage: `url(${user.avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : {};
 
-  const imageStyle = post.image
-    ? { backgroundImage: `url(${post.image})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#000' }
+  const imageStyle = currentImage
+    ? { backgroundImage: `url(${currentImage})`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundColor: '#000' }
     : { backgroundColor: post.color };
+
+  const handleTouchStart = (e) => { touchStartX.current = e.touches[0].clientX; };
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const delta = e.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(delta) > 40) {
+      if (delta < 0 && carouselIdx < images.length - 1) setCarouselIdx(i => i + 1);
+      if (delta > 0 && carouselIdx > 0) setCarouselIdx(i => i - 1);
+    }
+    touchStartX.current = null;
+  };
 
   return (
     <article className="feed-post">
@@ -28,7 +44,20 @@ function FeedPost({ post, user }) {
         </button>
       </div>
 
-      <div className="feed-image" style={imageStyle} />
+      <div
+        className="feed-image-wrap"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div className="feed-image" style={imageStyle} />
+        {images.length > 1 && (
+          <div className="feed-carousel-dots">
+            {images.map((_, i) => (
+              <span key={i} className={`feed-carousel-dot ${i === carouselIdx ? 'active' : ''}`} />
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="feed-actions">
         <div className="feed-action-left">
