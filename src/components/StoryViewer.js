@@ -1,35 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import './StoryViewer.css';
 
-const DURATION = 5000;
-
 export default function StoryViewer({ story, user, onClose }) {
-  const [progress, setProgress] = useState(0);
-  const startRef = useRef(null);
-  const rafRef = useRef(null);
-  const pausedRef = useRef(false);
-  const pauseTimeRef = useRef(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const animate = (timestamp) => {
-      if (pausedRef.current) return;
-      if (!startRef.current) startRef.current = timestamp;
-      const elapsed = timestamp - startRef.current;
-      const pct = Math.min((elapsed / DURATION) * 100, 100);
-      setProgress(pct);
-      if (pct < 100) {
-        rafRef.current = requestAnimationFrame(animate);
-      } else {
-        onClose();
-      }
-    };
-    rafRef.current = requestAnimationFrame(animate);
     document.body.style.overflow = 'hidden';
-    return () => {
-      cancelAnimationFrame(rafRef.current);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
+    return () => { document.body.style.overflow = ''; };
+  }, []);
 
   useEffect(() => {
     const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -37,29 +15,8 @@ export default function StoryViewer({ story, user, onClose }) {
     return () => document.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
-  const handlePauseStart = () => {
-    pausedRef.current = true;
-    pauseTimeRef.current = performance.now();
-    cancelAnimationFrame(rafRef.current);
-  };
-
-  const handlePauseEnd = () => {
-    if (!pausedRef.current) return;
-    const paused = performance.now() - pauseTimeRef.current;
-    startRef.current += paused;
-    pausedRef.current = false;
-    rafRef.current = requestAnimationFrame(function animate(ts) {
-      if (pausedRef.current) return;
-      const elapsed = ts - startRef.current;
-      const pct = Math.min((elapsed / DURATION) * 100, 100);
-      setProgress(pct);
-      if (pct < 100) {
-        rafRef.current = requestAnimationFrame(animate);
-      } else {
-        onClose();
-      }
-    });
-  };
+  const handlePauseStart = () => setPaused(true);
+  const handlePauseEnd = () => setPaused(false);
 
   return (
     <div className="story-backdrop" onClick={onClose}>
@@ -76,7 +33,11 @@ export default function StoryViewer({ story, user, onClose }) {
         <div className="story-top-gradient" />
 
         <div className="story-progress-track">
-          <div className="story-progress-fill" style={{ width: `${progress}%` }} />
+          <div
+            className="story-progress-fill"
+            style={{ animationPlayState: paused ? 'paused' : 'running' }}
+            onAnimationEnd={onClose}
+          />
         </div>
 
         <div className="story-header">
