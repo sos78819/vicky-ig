@@ -55,9 +55,9 @@ export default function StoryViewer({ story, user, onClose }) {
           </button>
         </div>
 
-        <div className="story-text-overlay">
+        {/* <div className="story-text-overlay">
           <p className="story-text">{story.text}</p>
-        </div>
+        </div> */}
 
         <div className="story-bottom-gradient" />
       </div>
