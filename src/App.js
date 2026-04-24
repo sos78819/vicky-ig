@@ -70,8 +70,8 @@ function buildUser02Config(posts) {
       fullName: 'Xinyu_Wu',
       bio: '❤️芯美集團\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
       website: 'linktr.ee/yourlink',
-      followersCount: 1284,
-      followingCount: 368,
+      followersCount: 5783,
+      followingCount: 1598,
       avatarImg: user02pic1, // 請新增 src/assets/user_02.png 替換
       isVerified: false,
       postsCount: posts.length,
