@@ -23,6 +23,7 @@ import pic8 from './assets/pic/keepgoingon.jpg';
 // ── user_01 資產 ────────────────────────────────
 import user01Avatar from './assets/user_01.png';
 import user01pic1 from './assets/pic/user_01/friut.png';
+import user02pic1 from './assets/user_02.jpg';
 
 // ── 共用常數 ────────────────────────────────────
 const CAPTIONS = [
@@ -71,7 +72,7 @@ function buildUser02Config(posts) {
       website: 'linktr.ee/yourlink',
       followersCount: 1284,
       followingCount: 368,
-      avatarImg: user01Avatar, // 請新增 src/assets/user_02.png 替換
+      avatarImg: user02pic1, // 請新增 src/assets/user_02.png 替換
       isVerified: false,
       postsCount: posts.length,
     },
