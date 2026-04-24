@@ -4,7 +4,7 @@ import './StoryHighlights.css';
 export default function StoryHighlights({ highlights }) {
   return (
     <div className="highlights">
-      {highlights.map((h) => (
+      {highlights.filter(h => h.label).map((h) => (
         <button key={h.id} className="highlight-item">
           <div className="highlight-ring">
             <div
@@ -15,7 +15,7 @@ export default function StoryHighlights({ highlights }) {
             }
           />
           </div>
-          <span className="highlight-label">{h.label}</span>
+          {h.label && <span className="highlight-label">{h.label}</span>}
         </button>
       ))}
     </div>

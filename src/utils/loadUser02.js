@@ -59,6 +59,10 @@ function parsePostsSync() {
 export const user02Posts = parsePostsSync();
 export const hasUser02Structure = user02Posts.length > 0;
 
+// ── story 資料夾圖片（限動用）──────────────────────────────────────────────
+const storyCtx = require.context('../assets/pic/user_02/story', false, /\.(jpe?g|png|gif|webp)$/i);
+export const user02StoryImages = storyCtx.keys().sort().map(key => storyCtx(key));
+
 // ── 非同步載入所有 docx caption ──────────────────────────────────────────
 export async function loadUser02Captions(posts) {
   return Promise.all(posts.map(async post => {

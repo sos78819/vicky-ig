@@ -6,7 +6,7 @@ import PostsGrid from './components/PostsGrid';
 import PostModal from './components/PostModal';
 import MobileFeed from './components/MobileFeed';
 import StoryViewer from './components/StoryViewer';
-import { user02Posts, hasUser02Structure, loadUser02Captions } from './utils/loadUser02';
+import { user02Posts, hasUser02Structure, loadUser02Captions, user02StoryImages } from './utils/loadUser02';
 import './App.css';
 
 // ── 預設使用者資產 ──────────────────────────────
@@ -15,7 +15,7 @@ import pic1 from './assets/pic/DSC02075.jpg';
 import pic2 from './assets/pic/DSC02137.jpg';
 import pic3 from './assets/pic/DSC02323.jpg';
 import pic4 from './assets/pic/Missthistaste.jpg';
-import pic5 from './assets/pic/Onmyway.jpg';
+import pic5 from './assets/pic/01.jpg';
 import pic6 from './assets/pic/Starrysky.jpg';
 import pic7 from './assets/pic/Stillmoved.jpg';
 import pic8 from './assets/pic/keepgoingon.jpg';
@@ -63,7 +63,9 @@ function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) 
 }
 
 // ── user_02 動態設定（資料夾結構）──────────────
-function buildUser02Config(posts) {
+const USER02_HIGHLIGHT_LABELS = ['', '', '', '', ''];
+
+function buildUser02Config(posts, storyImages = []) {
   return {
     user: {
       username: '吳芯羽',
@@ -72,17 +74,17 @@ function buildUser02Config(posts) {
       website: 'linktr.ee/yourlink',
       followersCount: 5783,
       followingCount: 1598,
-      avatarImg: user02pic1, // 請新增 src/assets/user_02.png 替換
+      avatarImg: user02pic1,
       isVerified: false,
       postsCount: posts.length,
     },
     posts,
     highlights: posts.slice(0, 5).map((p, i) => ({
       id: i + 1,
-      label: HIGHLIGHT_LABELS[i],
+      label: USER02_HIGHLIGHT_LABELS[i] !== undefined ? USER02_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
       image: p.image,
     })),
-    story: { image: posts[0]?.image, text: '✨', timeAgo: '剛剛' },
+    story: { image: storyImages[0] ?? posts[0]?.image, text: '', timeAgo: '剛剛' },
   };
 }
 
@@ -117,7 +119,7 @@ const USER_REGISTRY = {
     pics: [user01pic1],
   }),
 
-  user_02: hasUser02Structure ? buildUser02Config(user02Posts) : null,
+  user_02: hasUser02Structure ? buildUser02Config(user02Posts, user02StoryImages) : null,
 };
 
 // ── 帳號清單（供 Navbar 使用）──────────────────
