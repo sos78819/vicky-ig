@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './PostModal.css';
 
+function formatPostedAt(isoStr) {
+  if (!isoStr) return '';
+  const date = new Date(isoStr);
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+}
+
 export default function PostModal({ post, user, onClose, onNext, onPrev }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -89,7 +95,7 @@ export default function PostModal({ post, user, onClose, onNext, onPrev }) {
             <div className="modal-avatar" style={avatarStyle} />
             <div>
               <p className="modal-username">{user.username}</p>
-              <p className="modal-location">台北，台灣</p>
+              <p className="modal-location">{formatPostedAt(post.postedAt)}</p>
             </div>
             <button className="modal-more">
               <svg width="20" height="4" viewBox="0 0 20 4" fill="#262626">

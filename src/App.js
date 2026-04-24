@@ -36,15 +36,21 @@ const HIGHLIGHT_LABELS = ['旅遊', '美食', '日常', '攝影', '工作'];
 
 // ── 工廠函式 ────────────────────────────────────
 function buildPosts(pics) {
-  return pics.map((image, i) => ({
-    id: i + 1,
-    images: [image],
-    image,
-    likes: Math.floor(Math.random() * 800) + 20,
-    comments: Math.floor(Math.random() * 60) + 1,
-    caption: CAPTIONS[i % CAPTIONS.length],
-    timeAgo: TIME_AGO[i % TIME_AGO.length],
-  }));
+  const now = new Date();
+  return pics.map((image, i) => {
+    const baseHours = i * 72 + (i * 17 % 48);
+    const postedAt = new Date(now.getTime() - baseHours * 60 * 60 * 1000).toISOString();
+    return {
+      id: i + 1,
+      images: [image],
+      image,
+      likes: Math.floor(Math.random() * 800) + 20,
+      comments: Math.floor(Math.random() * 60) + 1,
+      caption: CAPTIONS[i % CAPTIONS.length],
+      timeAgo: TIME_AGO[i % TIME_AGO.length],
+      postedAt,
+    };
+  });
 }
 
 function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) {
@@ -58,7 +64,7 @@ function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) 
     user: { ...userBase, avatarImg, postsCount: posts.length },
     posts,
     highlights,
-    story: { image: pics[0], text: storyText, timeAgo: '剛剛' },
+    story: { image: pics[0], text: storyText, timeAgo: '2小時' },
   };
 }
 
@@ -70,7 +76,7 @@ function buildUser02Config(posts, storyImages = []) {
     user: {
       username: '吳芯羽',
       fullName: 'Xinyu_Wu',
-      bio: '❤️芯美集團\n📍 台北，台灣\n🔗 linktr.ee/yourlink',
+      bio: '❤️芯美集團\n📍🔗 linktr.ee/yourlink',
       website: 'linktr.ee/yourlink',
       followersCount: 5783,
       followingCount: 1598,
@@ -84,7 +90,7 @@ function buildUser02Config(posts, storyImages = []) {
       label: USER02_HIGHLIGHT_LABELS[i] !== undefined ? USER02_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
       image: p.image,
     })),
-    story: { image: storyImages[0] ?? posts[0]?.image, text: '', timeAgo: '剛剛' },
+    story: { image: storyImages[0] ?? posts[0]?.image, text: '', timeAgo: '2小時' },
   };
 }
 
