@@ -36,10 +36,13 @@ const HIGHLIGHT_LABELS = ['旅遊', '美食', '日常', '攝影', '工作'];
 
 // ── 工廠函式 ────────────────────────────────────
 function buildPosts(pics) {
-  const now = new Date();
+  const newest = new Date('2026-04-23');
+  const oldest = new Date('2024-12-31');
+  const totalMs = newest - oldest;
+  const n = pics.length;
   return pics.map((image, i) => {
-    const baseHours = i * 72 + (i * 17 % 48);
-    const postedAt = new Date(now.getTime() - baseHours * 60 * 60 * 1000).toISOString();
+    const ratio = n > 1 ? i / (n - 1) : 0;
+    const postedAt = new Date(newest - ratio * totalMs).toISOString();
     return {
       id: i + 1,
       images: [image],

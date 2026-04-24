@@ -37,12 +37,17 @@ function parsePostsSync() {
     if (postMap[folder]) postMap[folder].docxUrl = docxCtx(key);
   });
 
-  return Object.keys(postMap)
-    .sort()
-    .map((folder, i) => {
+  const folders = Object.keys(postMap).sort();
+  const newest = new Date('2026-04-23');
+  const oldest = new Date('2024-12-31');
+  const totalMs = newest - oldest;
+  const n = folders.length;
+  return folders.map((folder, i) => {
       const images = postMap[folder].images
         .sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }))
         .map(img => img.src);
+      const ratio = n > 1 ? i / (n - 1) : 0;
+      const postedAt = new Date(newest - ratio * totalMs).toISOString();
       return {
         id: i + 1,
         images,
@@ -52,6 +57,7 @@ function parsePostsSync() {
         comments: Math.floor(Math.random() * 60) + 1,
         caption: '',
         timeAgo: TIME_AGO[i % TIME_AGO.length],
+        postedAt,
       };
     });
 }

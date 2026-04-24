@@ -4,7 +4,10 @@ import './PostModal.css';
 function formatPostedAt(isoStr) {
   if (!isoStr) return '';
   const date = new Date(isoStr);
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}年${m}月${d}日`;
 }
 
 export default function PostModal({ post, user, onClose, onNext, onPrev }) {
