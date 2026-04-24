@@ -1,4 +1,4 @@
-const CACHE = 'ig-page-v3';
+const CACHE = 'ig-page-v4';
 
 const PRECACHE = [
   '/',
