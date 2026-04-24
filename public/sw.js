@@ -1,4 +1,4 @@
-const CACHE = 'ig-page-v2';
+const CACHE = 'ig-page-v3';
 
 const PRECACHE = [
   '/',
@@ -25,11 +25,26 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // 只處理 GET，略過非同源請求（如 Google Fonts）
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
 
+  // 圖片（/static/media/）用 stale-while-revalidate：先回快取，背景更新
+  if (url.pathname.startsWith('/static/media/')) {
+    event.respondWith(
+      caches.open(CACHE).then(async cache => {
+        const cached = await cache.match(event.request);
+        const fetchPromise = fetch(event.request).then(response => {
+          if (response.ok) cache.put(event.request, response.clone());
+          return response;
+        }).catch(() => null);
+        return cached || fetchPromise;
+      })
+    );
+    return;
+  }
+
+  // 其餘資源 cache-first
   event.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(event.request);
@@ -39,7 +54,6 @@ self.addEventListener('fetch', event => {
         if (response.ok) cache.put(event.request, response.clone());
         return response;
       } catch {
-        // 離線且無快取時回傳首頁
         return cache.match('/index.html');
       }
     })
