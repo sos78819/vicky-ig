@@ -7,6 +7,7 @@ import PostModal from './components/PostModal';
 import MobileFeed from './components/MobileFeed';
 import StoryViewer from './components/StoryViewer';
 import { user02Posts, hasUser02Structure, loadUser02Captions, user02StoryImages } from './utils/loadUser02';
+import { user03Posts, hasUser03Structure, loadUser03Captions, user03StoryImages } from './utils/loadUser03';
 import './App.css';
 
 // ── 預設使用者資產 ──────────────────────────────
@@ -24,6 +25,7 @@ import pic8 from './assets/pic/keepgoingon.jpg';
 import user01Avatar from './assets/user_01.png';
 import user01pic1 from './assets/pic/user_01/friut.png';
 import user02pic1 from './assets/user_02.jpg';
+import user03Avatar from './assets/user_03.png';
 
 // ── 共用常數 ────────────────────────────────────
 const CAPTIONS = [
@@ -97,6 +99,31 @@ function buildUser02Config(posts, storyImages = []) {
   };
 }
 
+// ── user_03 動態設定（資料夾結構）──────────────
+const USER03_HIGHLIGHT_LABELS = ['', '', '', '', ''];
+
+function buildUser03Config(posts, storyImages = []) {
+  return {
+    user: {
+      username: '艾婕',
+      fullName: 'AI_JIE',
+      bio: '✨做自己最美麗\n🌿不定時直播，歡迎收看',
+      followersCount: 2974,
+      followingCount: 521,
+      avatarImg: user03Avatar,
+      isVerified: false,
+      postsCount: posts.length,
+    },
+    posts,
+    highlights: posts.slice(0, 5).map((p, i) => ({
+      id: i + 1,
+      label: USER03_HIGHLIGHT_LABELS[i] !== undefined ? USER03_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
+      image: p.image,
+    })),
+    story: { image: storyImages[0] ?? posts[0]?.image, text: '✨', timeAgo: '剛剛' },
+  };
+}
+
 // ── 使用者登錄表 ────────────────────────────────
 const USER_REGISTRY = {
   default: buildConfig({
@@ -129,6 +156,7 @@ const USER_REGISTRY = {
   }),
 
   user_02: hasUser02Structure ? buildUser02Config(user02Posts, user02StoryImages) : null,
+  user_03: hasUser03Structure ? buildUser03Config(user03Posts, user03StoryImages) : null,
 };
 
 // ── 帳號清單（供 Navbar 使用）──────────────────
@@ -147,7 +175,7 @@ export default function App() {
     return urlUser || localStorage.getItem('ig-active-user') || 'default';
   });
 
-  // user_02 caption 非同步載入
+  // caption 非同步載入
   const [user02CaptionedPosts, setUser02CaptionedPosts] = useState(null);
   useEffect(() => {
     if (activeUserId !== 'user_02' || !hasUser02Structure) return;
@@ -155,13 +183,23 @@ export default function App() {
     loadUser02Captions(user02Posts).then(setUser02CaptionedPosts);
   }, [activeUserId, user02CaptionedPosts]);
 
+  const [user03CaptionedPosts, setUser03CaptionedPosts] = useState(null);
+  useEffect(() => {
+    if (activeUserId !== 'user_03' || !hasUser03Structure) return;
+    if (user03CaptionedPosts) return;
+    loadUser03Captions(user03Posts).then(setUser03CaptionedPosts);
+  }, [activeUserId, user03CaptionedPosts]);
+
   const config = useMemo(() => {
     const base = USER_REGISTRY[activeUserId] ?? USER_REGISTRY.default;
     if (activeUserId === 'user_02' && base && user02CaptionedPosts) {
       return { ...base, posts: user02CaptionedPosts };
     }
+    if (activeUserId === 'user_03' && base && user03CaptionedPosts) {
+      return { ...base, posts: user03CaptionedPosts };
+    }
     return base;
-  }, [activeUserId, user02CaptionedPosts]);
+  }, [activeUserId, user02CaptionedPosts, user03CaptionedPosts]);
 
   const { user, posts, highlights, story } = config;
 
