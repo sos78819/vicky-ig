@@ -76,7 +76,10 @@ function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) 
 // ── user_02 動態設定（資料夾結構）──────────────
 const USER02_HIGHLIGHT_LABELS = ['', '', '', '', ''];
 
-function buildUser02Config(posts, storyImages = []) {
+function buildUser02Config(posts, storyImages = [], postDates = []) {
+  const datedPosts = posts.map((p, i) =>
+    postDates[i] ? { ...p, postedAt: postDates[i] } : p
+  );
   return {
     user: {
       username: '吳芯羽',
@@ -89,38 +92,41 @@ function buildUser02Config(posts, storyImages = []) {
       isVerified: false,
       postsCount: posts.length,
     },
-    posts,
-    highlights: posts.slice(0, 5).map((p, i) => ({
+    posts: datedPosts,
+    highlights: datedPosts.slice(0, 5).map((p, i) => ({
       id: i + 1,
       label: USER02_HIGHLIGHT_LABELS[i] !== undefined ? USER02_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
       image: p.image,
     })),
-    story: { image: storyImages[0] ?? posts[0]?.image, text: '', timeAgo: '2小時' },
+    story: { image: storyImages[0] ?? datedPosts[0]?.image, text: '', timeAgo: '2小時' },
   };
 }
 
 // ── user_03 動態設定（資料夾結構）──────────────
 const USER03_HIGHLIGHT_LABELS = ['', '', '', '', ''];
 
-function buildUser03Config(posts, storyImages = []) {
+function buildUser03Config(posts, storyImages = [], postDates = []) {
+  const datedPosts = posts.map((p, i) =>
+    postDates[i] ? { ...p, postedAt: postDates[i] } : p
+  );
   return {
     user: {
       username: '艾婕',
       fullName: 'AI_JIE',
-      bio: '✨做自己最美麗\n🌿不定時直播，歡迎收看',
+      bio: '✨做自己最美麗\n🌿不定時直播，歡迎收看🔗 linktr.ee/yourlink',
       followersCount: 2974,
       followingCount: 521,
       avatarImg: user03Avatar,
       isVerified: false,
       postsCount: posts.length,
     },
-    posts,
-    highlights: posts.slice(0, 5).map((p, i) => ({
+    posts: datedPosts,
+    highlights: datedPosts.slice(0, 5).map((p, i) => ({
       id: i + 1,
       label: USER03_HIGHLIGHT_LABELS[i] !== undefined ? USER03_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
       image: p.image,
     })),
-    story: { image: storyImages[0] ?? posts[0]?.image, text: '✨', timeAgo: '剛剛' },
+    story: false,
   };
 }
 
@@ -156,7 +162,20 @@ const USER_REGISTRY = {
   }),
 
   user_02: hasUser02Structure ? buildUser02Config(user02Posts, user02StoryImages) : null,
-  user_03: hasUser03Structure ? buildUser03Config(user03Posts, user03StoryImages) : null,
+  user_03: hasUser03Structure ? buildUser03Config(user03Posts, user03StoryImages,
+    ['2026-04-19',
+      '2026,03-15',
+      '2026,02-13',
+      '2026,01-27',
+      '2025,12-31',
+      '2025,11-28',
+      '2025,10-17',
+      '2025,09-29',
+      '2025,08-08',
+      '2025,07-14',
+      '2025,05-07',
+      '2025,04-23'
+    ]) : null,
 };
 
 // ── 帳號清單（供 Navbar 使用）──────────────────
@@ -175,19 +194,19 @@ export default function App() {
     return urlUser || localStorage.getItem('ig-active-user') || 'default';
   });
 
-  // caption 非同步載入
+  // caption 非同步載入（從已套日期的 posts 出發，保留 postedAt）
   const [user02CaptionedPosts, setUser02CaptionedPosts] = useState(null);
   useEffect(() => {
     if (activeUserId !== 'user_02' || !hasUser02Structure) return;
     if (user02CaptionedPosts) return;
-    loadUser02Captions(user02Posts).then(setUser02CaptionedPosts);
+    loadUser02Captions(USER_REGISTRY.user_02?.posts ?? user02Posts).then(setUser02CaptionedPosts);
   }, [activeUserId, user02CaptionedPosts]);
 
   const [user03CaptionedPosts, setUser03CaptionedPosts] = useState(null);
   useEffect(() => {
     if (activeUserId !== 'user_03' || !hasUser03Structure) return;
     if (user03CaptionedPosts) return;
-    loadUser03Captions(user03Posts).then(setUser03CaptionedPosts);
+    loadUser03Captions(USER_REGISTRY.user_03?.posts ?? user03Posts).then(setUser03CaptionedPosts);
   }, [activeUserId, user03CaptionedPosts]);
 
   const config = useMemo(() => {
@@ -236,6 +255,7 @@ export default function App() {
           isFollowing={isFollowing}
           onFollow={() => setIsFollowing(!isFollowing)}
           onAvatarClick={() => setStoryOpen(true)}
+          hasStory={!!story}
         />
         <StoryHighlights highlights={highlights} />
         <div className="tab-divider" />
@@ -245,10 +265,10 @@ export default function App() {
             onClick={() => setActiveTab('posts')}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="2" y="2" width="8" height="8" rx="1"/>
-              <rect x="14" y="2" width="8" height="8" rx="1"/>
-              <rect x="2" y="14" width="8" height="8" rx="1"/>
-              <rect x="14" y="14" width="8" height="8" rx="1"/>
+              <rect x="2" y="2" width="8" height="8" rx="1" />
+              <rect x="14" y="2" width="8" height="8" rx="1" />
+              <rect x="2" y="14" width="8" height="8" rx="1" />
+              <rect x="14" y="14" width="8" height="8" rx="1" />
             </svg>
             貼文
           </button>
@@ -257,8 +277,8 @@ export default function App() {
             onClick={() => setActiveTab('reels')}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M2 6a4 4 0 014-4h12a4 4 0 014 4v12a4 4 0 01-4 4H6a4 4 0 01-4-4V6z" opacity=".15"/>
-              <path d="M9.5 8.5l7 3.5-7 3.5V8.5z"/>
+              <path d="M2 6a4 4 0 014-4h12a4 4 0 014 4v12a4 4 0 01-4 4H6a4 4 0 01-4-4V6z" opacity=".15" />
+              <path d="M9.5 8.5l7 3.5-7 3.5V8.5z" />
             </svg>
             Reels
           </button>
@@ -267,8 +287,8 @@ export default function App() {
             onClick={() => setActiveTab('tagged')}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
             </svg>
             標記
           </button>
@@ -283,18 +303,18 @@ export default function App() {
         isMobile
           ? <MobileFeed posts={posts} startId={selectedPost.id} user={user} onClose={() => setSelectedPost(null)} />
           : <PostModal
-              post={selectedPost}
-              user={user}
-              onClose={() => setSelectedPost(null)}
-              onNext={() => {
-                const idx = posts.findIndex(p => p.id === selectedPost.id);
-                setSelectedPost(idx < posts.length - 1 ? posts[idx + 1] : null);
-              }}
-              onPrev={() => {
-                const idx = posts.findIndex(p => p.id === selectedPost.id);
-                setSelectedPost(idx > 0 ? posts[idx - 1] : null);
-              }}
-            />
+            post={selectedPost}
+            user={user}
+            onClose={() => setSelectedPost(null)}
+            onNext={() => {
+              const idx = posts.findIndex(p => p.id === selectedPost.id);
+              setSelectedPost(idx < posts.length - 1 ? posts[idx + 1] : null);
+            }}
+            onPrev={() => {
+              const idx = posts.findIndex(p => p.id === selectedPost.id);
+              setSelectedPost(idx > 0 ? posts[idx - 1] : null);
+            }}
+          />
       )}
       {storyOpen && (
         <StoryViewer story={story} user={user} onClose={() => setStoryOpen(false)} />

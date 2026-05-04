@@ -6,12 +6,17 @@ function formatCount(n) {
   return n.toLocaleString();
 }
 
-export default function ProfileHeader({ user, isFollowing, onFollow, onAvatarClick }) {
+export default function ProfileHeader({ user, isFollowing, onFollow, onAvatarClick, hasStory }) {
   return (
     <header className="profile-header">
       <div className="avatar-wrap">
-        <button className="avatar-story-btn" onClick={onAvatarClick} aria-label="查看限時動態">
-          <div className="avatar-ring">
+        <button
+          className="avatar-story-btn"
+          onClick={hasStory ? onAvatarClick : undefined}
+          style={!hasStory ? { cursor: 'default' } : undefined}
+          aria-label="查看限時動態"
+        >
+          <div className={hasStory ? 'avatar-ring' : 'avatar-ring avatar-ring--no-story'}>
             <div className="avatar" style={{ backgroundImage: `url(${user.avatarImg})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
           </div>
         </button>
