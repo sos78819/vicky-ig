@@ -226,7 +226,7 @@ export const USER_LIST = Object.entries(USER_REGISTRY)
 export default function App() {
   const [activeUserId, setActiveUserId] = useState(() => {
     const urlUser = new URLSearchParams(window.location.search).get('user');
-    return urlUser || localStorage.getItem('ig-active-user') || 'default';
+    return urlUser || localStorage.getItem('ig-active-user') || 'user_04';
   });
 
   // caption 非同步載入（從已套日期的 posts 出發，保留 postedAt）
