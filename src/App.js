@@ -8,6 +8,7 @@ import MobileFeed from './components/MobileFeed';
 import StoryViewer from './components/StoryViewer';
 import { user02Posts, hasUser02Structure, loadUser02Captions, user02StoryImages } from './utils/loadUser02';
 import { user03Posts, hasUser03Structure, loadUser03Captions, user03StoryImages } from './utils/loadUser03';
+import { user04Posts, hasUser04Structure, loadUser04Captions, user04StoryImages } from './utils/loadUser04';
 import './App.css';
 
 // ── 預設使用者資產 ──────────────────────────────
@@ -26,6 +27,8 @@ import user01Avatar from './assets/user_01.png';
 import user01pic1 from './assets/pic/user_01/friut.png';
 import user02pic1 from './assets/user_02.jpg';
 import user03Avatar from './assets/user_03.png';
+// TODO: replace with src/assets/user_04.png when ready
+import user04Avatar from './assets/user_04.png';
 
 // ── 共用常數 ────────────────────────────────────
 const CAPTIONS = [
@@ -69,7 +72,7 @@ function buildConfig({ userBase, avatarImg, pics, storyText = 'Keep going!!' }) 
     user: { ...userBase, avatarImg, postsCount: posts.length },
     posts,
     highlights,
-    story: { image: pics[0], text: storyText, timeAgo: '2小時' },
+    story: { images: [pics[0]], text: storyText, timeAgo: '2小時' },
   };
 }
 
@@ -98,7 +101,10 @@ function buildUser02Config(posts, storyImages = [], postDates = []) {
       label: USER02_HIGHLIGHT_LABELS[i] !== undefined ? USER02_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
       image: p.image,
     })),
-    story: { image: storyImages[0] ?? datedPosts[0]?.image, text: '', timeAgo: '2小時' },
+    story: {
+      images: storyImages.length > 0 ? storyImages : (datedPosts[0]?.image ? [datedPosts[0].image] : []),
+      timeAgo: '2小時',
+    },
   };
 }
 
@@ -127,6 +133,34 @@ function buildUser03Config(posts, storyImages = [], postDates = []) {
       image: p.image,
     })),
     story: false,
+  };
+}
+
+// ── user_04 動態設定（資料夾結構）──────────────
+const USER04_HIGHLIGHT_LABELS = ['', '', '', '', ''];
+
+function buildUser04Config(posts, storyImages = [], postDates = []) {
+  const datedPosts = posts.map((p, i) =>
+    postDates[i] ? { ...p, postedAt: postDates[i] } : p
+  );
+  return {
+    user: {
+      username: 'Vicky',
+      fullName: 'vicky',
+      bio: '',
+      followersCount: 0,
+      followingCount: 0,
+      avatarImg: user04Avatar,
+      isVerified: false,
+      postsCount: posts.length,
+    },
+    posts: datedPosts,
+    highlights: datedPosts.slice(0, 5).map((p, i) => ({
+      id: i + 1,
+      label: USER04_HIGHLIGHT_LABELS[i] !== undefined ? USER04_HIGHLIGHT_LABELS[i] : HIGHLIGHT_LABELS[i],
+      image: p.image,
+    })),
+    story: storyImages.length > 0 ? { images: storyImages, timeAgo: '2小時' } : false,
   };
 }
 
@@ -162,6 +196,7 @@ const USER_REGISTRY = {
   }),
 
   user_02: hasUser02Structure ? buildUser02Config(user02Posts, user02StoryImages) : null,
+  user_04: hasUser04Structure ? buildUser04Config(user04Posts, user04StoryImages) : null,
   user_03: hasUser03Structure ? buildUser03Config(user03Posts, user03StoryImages,
     ['2026-04-19',
       '2026-03-15',
@@ -209,6 +244,13 @@ export default function App() {
     loadUser03Captions(USER_REGISTRY.user_03?.posts ?? user03Posts).then(setUser03CaptionedPosts);
   }, [activeUserId, user03CaptionedPosts]);
 
+  const [user04CaptionedPosts, setUser04CaptionedPosts] = useState(null);
+  useEffect(() => {
+    if (activeUserId !== 'user_04' || !hasUser04Structure) return;
+    if (user04CaptionedPosts) return;
+    loadUser04Captions(USER_REGISTRY.user_04?.posts ?? user04Posts).then(setUser04CaptionedPosts);
+  }, [activeUserId, user04CaptionedPosts]);
+
   const config = useMemo(() => {
     const base = USER_REGISTRY[activeUserId] ?? USER_REGISTRY.default;
     if (activeUserId === 'user_02' && base && user02CaptionedPosts) {
@@ -217,8 +259,11 @@ export default function App() {
     if (activeUserId === 'user_03' && base && user03CaptionedPosts) {
       return { ...base, posts: user03CaptionedPosts };
     }
+    if (activeUserId === 'user_04' && base && user04CaptionedPosts) {
+      return { ...base, posts: user04CaptionedPosts };
+    }
     return base;
-  }, [activeUserId, user02CaptionedPosts, user03CaptionedPosts]);
+  }, [activeUserId, user02CaptionedPosts, user03CaptionedPosts, user04CaptionedPosts]);
 
   const { user, posts, highlights, story } = config;
 

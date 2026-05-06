@@ -15,6 +15,7 @@
   height: 100dvh;
   overflow: hidden;
   user-select: none;
+  cursor: pointer;
 }
 
 .story-image {
@@ -46,15 +47,23 @@
   pointer-events: none;
 }
 
-.story-progress-track {
+.story-progress-bars {
   position: absolute;
   top: 10px;
   left: 8px;
   right: 8px;
+  display: flex;
+  gap: 3px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.story-progress-track {
+  flex: 1;
   height: 2px;
   background: rgba(255,255,255,0.35);
   border-radius: 2px;
-  z-index: 2;
+  overflow: hidden;
 }
 
 @keyframes story-progress {
@@ -68,6 +77,11 @@
   border-radius: 2px;
   width: 0%;
   animation: story-progress 5s linear forwards;
+}
+
+.story-progress-fill--done {
+  width: 100%;
+  animation: none;
 }
 
 .story-header {
@@ -117,28 +131,4 @@
   padding: 4px;
   line-height: 0;
   filter: drop-shadow(0 1px 4px rgba(0,0,0,0.5));
-}
-
-.story-text-overlay {
-  position: absolute;
-  bottom: 80px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  padding: 0 24px;
-  z-index: 2;
-}
-
-.story-text {
-  font-size: 26px;
-  font-weight: 800;
-  color: #fff;
-  text-align: center;
-  letter-spacing: 1.5px;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.7);
-  background: rgba(0,0,0,0.22);
-  padding: 10px 24px;
-  border-radius: 10px;
-  backdrop-filter: blur(2px);
 }
