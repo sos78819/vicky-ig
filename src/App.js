@@ -215,7 +215,7 @@ const USER_REGISTRY = {
 
 // ── 帳號清單（供 Navbar 使用）──────────────────
 export const USER_LIST = Object.entries(USER_REGISTRY)
-  .filter(([, cfg]) => cfg !== null)
+  .filter(([id, cfg]) => cfg !== null && id === 'user_04')
   .map(([id, cfg]) => ({
     id,
     username: cfg.user.username,
